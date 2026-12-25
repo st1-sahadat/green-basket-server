@@ -1,0 +1,35 @@
+import { NextFunction, Request, Response } from "express";
+import { ProductService } from "./product.service.js";
+
+
+const getAllProductes = async (req: Request, res: Response, next: NextFunction) =>{
+    try {
+        res.status(200).json({
+            seccess: true,
+            data: await ProductService.getAllProductes(),
+        })
+    }catch (error) {
+        next(error);
+    }
+};
+
+
+const getProductById = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const { id } = req.params as {id : string};
+        const result = await ProductService.getProductById(id);
+        res.status(200).json({
+            success: true,
+            data: result,
+        });
+    }
+    catch (error) {
+        next(error);
+    }
+};
+
+
+export const ProductController = {
+    getAllProductes,
+    getProductById,
+};
