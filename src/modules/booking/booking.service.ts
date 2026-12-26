@@ -34,7 +34,7 @@ const createBooking = async (payload: Pick<IBooking, "productId" | "userId" | "q
         { userId, productId },
         { $inc: { quantity: increment } },
         {
-            new: true,
+            returnDocument: "after",
             upsert: true,
             runValidators: true,
             setDefaultsOnInsert: false
@@ -53,7 +53,7 @@ const updateBooking = async (id: string, quantity: number) => {
     const booking = await Booking.findByIdAndUpdate(
         id,
         { $set: { quantity: nextQuantity } },
-        { new: true, runValidators: true }
+        { returnDocument: "after", runValidators: true }
     );
     if (!booking) {
         throw createHttpError(404, `Booking with id ${id} not found.`);
