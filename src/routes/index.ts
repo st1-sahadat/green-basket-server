@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { BranchRoutes } from '../modules/branch/branch.route.js';
 import { ProductRoutes } from '../modules/product/product.route.js';
+import { BookingRoutes } from '../modules/booking/booking.route.js';
 
 
 
@@ -13,6 +14,10 @@ const moduleRoutes = [
   {
     path: '/products',
     route: ProductRoutes,
+  },
+  {
+    path: '/bookings',
+    route: BookingRoutes,
   }
 ];
 moduleRoutes.forEach((route) => {
