@@ -14,6 +14,19 @@ const getAllProductes = async (req: Request, res: Response, next: NextFunction) 
 };
 
 
+const createProduct = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const result = await ProductService.createProduct(req.body);
+        res.status(200).json({
+            success: true,
+            data: result,
+        });
+    }
+    catch (error) {
+        next(error);
+    }
+};
+
 const getProductById = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const { id } = req.params as {id : string};
@@ -31,5 +44,6 @@ const getProductById = async (req: Request, res: Response, next: NextFunction) =
 
 export const ProductController = {
     getAllProductes,
+    createProduct,
     getProductById,
 };
