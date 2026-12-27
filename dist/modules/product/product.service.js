@@ -1,0 +1,57 @@
+import { Types } from "mongoose";
+import { Product } from "./product.model.js";
+const createHttpError = (statusCode, message) => {
+    const error = new Error(message);
+    error.statusCode = statusCode;
+    return error;
+};
+const isValidId = (id) => Types.ObjectId.isValid(id);
+const getAllProductes = async () => {
+    const products = await Product.find();
+    return products;
+};
+const createProduct = async (payload) => {
+    const existingProduct = await Product.findOne({ sku: payload.sku });
+    if (existingProduct) {
+        throw createHttpError(409, `Product with SKU ${payload.sku} already exists.`);
+    }
+    const product = await Product.create(payload);
+    return product;
+};
+const getProductById = async (id) => {
+    if (!isValidId(id)) {
+        throw createHttpError(400, "Invalid product id.");
+    }
+    const product = await Product.findById(id);
+    if (!product) {
+        throw createHttpError(404, `Product with id ${id} not found.`);
+    }
+    return product;
+};
+const updateProduct = async (id, payload) => {
+    if (!isValidId(id)) {
+        throw createHttpError(400, "Invalid product id.");
+    }
+    const product = await Product.findByIdAndUpdate(id, { $set: payload }, { returnDocument: "after", runValidators: true });
+    if (!product) {
+        throw createHttpError(404, `Product with id ${id} not found.`);
+    }
+    return product;
+};
+const deleteProduct = async (id) => {
+    if (!isValidId(id)) {
+        throw createHttpError(400, "Invalid product id.");
+    }
+    const product = await Product.findByIdAndDelete(id);
+    if (!product) {
+        throw createHttpError(404, `Product with id ${id} not found.`);
+    }
+    return product;
+};
+export const ProductService = {
+    getAllProductes,
+    createProduct,
+    getProductById,
+    updateProduct,
+    deleteProduct,
+};

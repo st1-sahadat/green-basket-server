@@ -1,3 +1,4 @@
+import { Types, type PipelineStage } from "mongoose";
 import { IBooking } from "./booking.interface.js";
 import { Booking } from "./booking.model.js";
 
@@ -7,56 +8,65 @@ const createHttpError = (statusCode: number, message: string) => {
     return error;
 };
 
+const isValidId = (id: string) => Types.ObjectId.isValid(id);
+
 const getAllBookinges = async (userId?: string) => {
-    // const filter = userId ? { userId } : {};
-    // const bookings = await Booking.find(filter).sort({ updatedAt: -1 });
-    const pipeline = [
+    const cleanedUserId = typeof userId === "string" ? userId.trim() : "";
+    const pipeline: PipelineStage[] = [];
+
+    // Only return bookings that belong to the logged-in user when userId is provided.
+    if (cleanedUserId) {
+        pipeline.push({
+            $match: {
+                $expr: {
+                    $eq: [{ $toString: "$userId" }, cleanedUserId]
+                }
+            }
+        });
+    }
+
+    pipeline.push(
         {
             $addFields: {
-                userObjectId: {
-                    $toObjectId: '$userId'
-                }
+                userObjectId: { $toObjectId: "$userId" },
+                productsObjectId: { $toObjectId: "$productId" }
             }
         },
         {
             $lookup: {
-                from: 'user',
-                localField: 'userObjectId',
-                foreignField: '_id',
-                as: 'user'
+                from: "user",
+                localField: "userObjectId",
+                foreignField: "_id",
+                as: "user"
             }
         },
         {
-            $unwind: '$user'
-        },
-        {
-            $addFields: {
-                productsObjectId: {
-                    $toObjectId: '$productId'
-                }
-            }
+            $unwind: "$user"
         },
         {
             $lookup: {
-                from: 'products',
-                localField: 'productsObjectId',
-                foreignField: '_id',
-                as: 'products'
+                from: "products",
+                localField: "productsObjectId",
+                foreignField: "_id",
+                as: "products"
             }
         },
         {
-            $unwind: '$products'
+            $unwind: "$products"
         },
-        
         {
+            // Keep the booking fields (quantity, userId, productId, timestamps)
+            // together with the populated user and product.
             $project: {
-                user: 1,
-                products: 1,
-                // userObjectId: 1,
-                // productsObjectId: 1
+                userObjectId: 0,
+                productsObjectId: 0
             }
+        },
+        {
+            $sort: { updatedAt: -1 }
         }
-    ]
+    );
+
     return Booking.aggregate(pipeline);
 };
 
@@ -92,6 +102,10 @@ const createBooking = async (payload: Pick<IBooking, "productId" | "userId" | "q
 };
 
 const updateBooking = async (id: string, quantity: number) => {
+    if (!isValidId(id)) {
+        throw createHttpError(400, "Invalid booking id.");
+    }
+
     const nextQuantity = Math.floor(Number(quantity));
     if (!Number.isFinite(nextQuantity) || nextQuantity <= 0) {
         throw createHttpError(400, "quantity must be a positive number.");
@@ -109,6 +123,10 @@ const updateBooking = async (id: string, quantity: number) => {
 };
 
 const deleteBooking = async (id: string) => {
+    if (!isValidId(id)) {
+        throw createHttpError(400, "Invalid booking id.");
+    }
+
     const booking = await Booking.findByIdAndDelete(id);
     if (!booking) {
         throw createHttpError(404, `Booking with id ${id} not found.`);
@@ -126,6 +144,10 @@ const clearBookings = async (userId: string) => {
 };
 
 const getBookingById = async (id: string) => {
+    if (!isValidId(id)) {
+        throw createHttpError(400, "Invalid booking id.");
+    }
+
     const booking = await Booking.findById(id);
     if (!booking) {
         throw createHttpError(404, `Booking with id ${id} not found.`);
