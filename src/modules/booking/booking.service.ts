@@ -8,9 +8,56 @@ const createHttpError = (statusCode: number, message: string) => {
 };
 
 const getAllBookinges = async (userId?: string) => {
-    const filter = userId ? { userId } : {};
-    const bookings = await Booking.find(filter).sort({ updatedAt: -1 });
-    return bookings;
+    // const filter = userId ? { userId } : {};
+    // const bookings = await Booking.find(filter).sort({ updatedAt: -1 });
+    const pipeline = [
+        {
+            $addFields: {
+                userObjectId: {
+                    $toObjectId: '$userId'
+                }
+            }
+        },
+        {
+            $lookup: {
+                from: 'user',
+                localField: 'userObjectId',
+                foreignField: '_id',
+                as: 'user'
+            }
+        },
+        {
+            $unwind: '$user'
+        },
+        {
+            $addFields: {
+                productsObjectId: {
+                    $toObjectId: '$productId'
+                }
+            }
+        },
+        {
+            $lookup: {
+                from: 'products',
+                localField: 'productsObjectId',
+                foreignField: '_id',
+                as: 'products'
+            }
+        },
+        {
+            $unwind: '$products'
+        },
+        
+        {
+            $project: {
+                user: 1,
+                products: 1,
+                // userObjectId: 1,
+                // productsObjectId: 1
+            }
+        }
+    ]
+    return Booking.aggregate(pipeline);
 };
 
 const createBooking = async (payload: Pick<IBooking, "productId" | "userId" | "quantity">) => {
