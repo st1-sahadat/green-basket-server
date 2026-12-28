@@ -6,7 +6,7 @@ const paymentSchema = new Schema(
             type: String,
             required: true
         },
-        providerTransactionId: {
+        transactionId: {
             type: String,
             required: true
         },
