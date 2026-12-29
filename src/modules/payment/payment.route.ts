@@ -14,10 +14,10 @@ paymentRouter.get('/init', async (req: Request, res: Response, next: NextFunctio
             total_amount: 100,
             currency: 'BDT',
             tran_id: 'REF123', // use unique tran_id for each api call
-            success_url: 'http://localhost:3000/success',
-            fail_url: 'http://localhost:3000/fail',
-            cancel_url: 'http://localhost:3000/cancel',
-            ipn_url: 'http://localhost:3000/ipn',
+            success_url: `${env.CLIENT_URL}/success`,
+            fail_url: `${env.CLIENT_URL}/fail`,
+            cancel_url: `${env.CLIENT_URL}/cancel`,
+            ipn_url: `${env.NEXT_PUBLIC_SERVER_URI}/api/v1/payments/ipn`,
             shipping_method: 'Courier',
             product_name: 'Computer.',
             product_category: 'Electronic',
@@ -48,6 +48,9 @@ paymentRouter.get('/init', async (req: Request, res: Response, next: NextFunctio
 
         const apiResponse = await sslcz.init(data);
         const GatewayPageURL = apiResponse.GatewayPageURL;
+        if (!GatewayPageURL) {
+            throw Object.assign(new Error('SSLCommerz did not return a GatewayPageURL'), { statusCode: 502 });
+        }
         console.log('Redirecting to: ', GatewayPageURL);
         res.status(200).json({
             success: true,
