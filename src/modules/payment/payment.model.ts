@@ -1,22 +1,32 @@
 import mongoose, { Schema } from "mongoose";
+import { IPayment } from "./payment.interface.js";
 
-const paymentSchema = new Schema(
+const paymentSchema = new Schema<IPayment>(
     {
+        bookingId: {
+            type: String,
+            required: true,
+            trim: true,
+            index: true
+        },
         provider: {
             type: String,
-            required: true
+            required: true,
+            default: "sslcommerz"
         },
         transactionId: {
             type: String,
-            required: true
+            required: true,
+            index: true
         },
         paymentValidationId: {
             type: String,
-            required: true
+            default: ""
         },
         status: {
             type: String,
-            required: true
+            required: true,
+            default: "initiated"
         },
         amount: {
             amountMinor: {
@@ -25,20 +35,19 @@ const paymentSchema = new Schema(
             },
             currency: {
                 type: String,
-                required: true
+                required: true,
+                default: "BDT"
             }
         },
         productId: {
-            type: String,
-            required: true
+            type: String
         },
         userId: {
             type: String,
             required: true
         },
         phone: {
-            type: String,
-            required: true
+            type: String
         },
         isDefault: {
             type: Boolean,
@@ -54,4 +63,4 @@ const paymentSchema = new Schema(
     }
 );
 
-export const Payment = mongoose.model('Payment', paymentSchema);
+export const Payment = mongoose.model<IPayment>('Payment', paymentSchema);
