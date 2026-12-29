@@ -5,18 +5,26 @@ import env from "../../config/env.js";
 
 const paymentRouter = express.Router();
 
+const getSSLCz = ( ) => {
+    const sslcz = new SSLCommerzPayment(
+            env.SSLCOMMERZ_STORE_ID,
+            env.SSLCOMMERZ_STORE_PASS,
+            env.SSLCOMMERZ_STORE_IS_LIVE === "true",
+        );
+        return sslcz;
+}
 paymentRouter.get('/', PaymentController.getAllPayments);
 paymentRouter.post('/', PaymentController.createPayment);
-
+paymentRouter.get('/:id', PaymentController.getPaymentById);
 paymentRouter.get('/init', async (req: Request, res: Response, next: NextFunction) => {
     try {
         const data = {
-            total_amount: 100,
+            total_amount: totalAmount,
             currency: 'BDT',
-            tran_id: 'REF123', // use unique tran_id for each api call
-            success_url: `${env.CLIENT_URL}/success`,
-            fail_url: `${env.CLIENT_URL}/fail`,
-            cancel_url: `${env.CLIENT_URL}/cancel`,
+            tran_id: `txn_${randomUUID()}`, // use unique tran_id for each api call
+            success_url: `${env.NEXT_PUBLIC_SERVER_URI}/api/v1/payments/success`,
+            fail_url: `${env.NEXT_PUBLIC_SERVER_URI}/api/v1/failure`,
+            cancel_url: `${env.NEXT_PUBLIC_SERVER_URI}/api/v1/cancel`,
             ipn_url: `${env.NEXT_PUBLIC_SERVER_URI}/api/v1/payments/ipn`,
             shipping_method: 'Courier',
             product_name: 'Computer.',
@@ -40,13 +48,9 @@ paymentRouter.get('/init', async (req: Request, res: Response, next: NextFunctio
             ship_postcode: 1000,
             ship_country: 'Bangladesh',
         };
-        const sslcz = new SSLCommerzPayment(
-            env.SSLCOMMERZ_STORE_ID,
-            env.SSLCOMMERZ_STORE_PASS,
-            env.SSLCOMMERZ_STORE_IS_LIVE === "true"
-        );
+        
 
-        const apiResponse = await sslcz.init(data);
+        const apiResponse = await getSSLCz().init(data);
         const GatewayPageURL = apiResponse.GatewayPageURL;
         if (!GatewayPageURL) {
             throw Object.assign(new Error('SSLCommerz did not return a GatewayPageURL'), { statusCode: 502 });
@@ -60,7 +64,21 @@ paymentRouter.get('/init', async (req: Request, res: Response, next: NextFunctio
         next(error);
     }
 });
+paymentRouter.post('/success', PaymentController.completePayment);
+paymentRouter.post('/failure', PaymentController.failurePayment);
+paymentRouter.post('/ipn', PaymentController.completePayment);
 
-paymentRouter.get('/:id', PaymentController.getPaymentById);
-
+paymentRouter.post('/success', async(req, res) =>{
+    console.log('success on server body', req.body);
+    const { tran_id, val_id} = req.body;
+    const validationData = {
+        val_id
+    }
+    const validationRes = await getSSLCz().validate(validationData);
+    console.log('after validation', validationRes);
+    if(validationRes.status === 'VALID' || validationRes.status === 'VALIDATED'){
+        //payment status update.
+    }
+    res.redirect(`${process.env.CLIENT_URL}/payment/success`)
+})
 export const PaymentRoutes = paymentRouter;
