@@ -77,6 +77,19 @@ const bookingSchema = new Schema<IBooking>(
             enum: ["pending", "paid", "failed", "cancelled"],
             default: "pending"
         },
+        orderStatus: {
+            type: String,
+            enum: [
+                "pending",
+                "confirmed",
+                "processing",
+                "ready for delivery",
+                "out for delivery",
+                "delivered",
+                "cancelled"
+            ],
+            default: "pending"
+        },
         totalAmount: {
             type: Number,
             default: 0,

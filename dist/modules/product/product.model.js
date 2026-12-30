@@ -20,6 +20,13 @@ const productSchema = new Schema({
         type: String,
         required: true
     },
+    // Branch that owns this product. Optional so legacy products stay valid.
+    branchId: {
+        type: String,
+        trim: true,
+        index: true,
+        default: undefined
+    },
     storeCode: {
         type: String,
         required: true,

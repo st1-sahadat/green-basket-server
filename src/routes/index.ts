@@ -3,6 +3,7 @@ import { BranchRoutes } from '../modules/branch/branch.route.js';
 import { ProductRoutes } from '../modules/product/product.route.js';
 import { BookingRoutes } from '../modules/booking/booking.route.js';
 import { PaymentRoutes } from '../modules/payment/payment.route.js';
+import { DashboardRoutes } from '../modules/dashboard/dashboard.route.js';
 
 
 
@@ -23,6 +24,10 @@ const moduleRoutes = [
   {
     path: '/payments',
     route: PaymentRoutes,
+  },
+  {
+    path: '/dashboard',
+    route: DashboardRoutes,
   }
 ];
 moduleRoutes.forEach((route) => {

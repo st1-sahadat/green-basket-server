@@ -2,6 +2,18 @@ import { Types } from "mongoose";
 
 export type BookingPaymentStatus = "pending" | "paid" | "failed" | "cancelled";
 
+export const ORDER_STATUSES = [
+    "pending",
+    "confirmed",
+    "processing",
+    "ready for delivery",
+    "out for delivery",
+    "delivered",
+    "cancelled"
+] as const;
+
+export type OrderStatus = (typeof ORDER_STATUSES)[number];
+
 export interface IBookingItem {
     productId: string;
     name?: string;
@@ -43,6 +55,7 @@ export interface IBooking {
     note?: string;
     paymentMethod: string;
     paymentStatus: BookingPaymentStatus;
+    orderStatus?: OrderStatus;
     totalAmount: number;
     currency: string;
     payment?: IBookingPayment;

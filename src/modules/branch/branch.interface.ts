@@ -8,6 +8,8 @@ export interface IBranch {
   district: string;
   area: string;
   phone: string;
+  /** User id of the store manager currently assigned to this store. */
+  managerId?: string;
   createdAt: Date;
   updatedAt: Date;
 }

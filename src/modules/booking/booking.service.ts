@@ -307,6 +307,7 @@ const createCheckoutBooking = async (payload: CreateBookingPayload) => {
         note: note || undefined,
         paymentMethod,
         paymentStatus: "pending",
+        orderStatus: "pending",
         totalAmount,
         currency: "BDT",
         payment: {
@@ -362,6 +363,7 @@ const createSingleBooking = async (payload: CreateBookingPayload) => {
         ],
         paymentMethod: "sslcommerz",
         paymentStatus: "pending",
+        orderStatus: "pending",
         totalAmount: lineTotal,
         currency: "BDT",
         payment: {

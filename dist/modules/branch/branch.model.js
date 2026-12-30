@@ -24,6 +24,12 @@ const branchSchema = new Schema({
     phone: {
         type: String,
         required: true
+    },
+    // Store manager assigned to this store (references the Better Auth "user" collection).
+    managerId: {
+        type: String,
+        trim: true,
+        default: undefined
     }
 }, {
     timestamps: true,

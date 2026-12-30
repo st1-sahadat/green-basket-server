@@ -7,6 +7,8 @@ export interface IProduct {
     description: string;
     image: string;
     storeName: string;
+    /** Branch (store) that owns this product. Legacy rows may not have it. */
+    branchId?: string;
     storeCode: string,
     category: string;
     subCategory: string;
