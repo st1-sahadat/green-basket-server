@@ -29,15 +29,22 @@ const createProduct = async (req: Request, res: Response, next: NextFunction) =>
 
 const getProductById = async (req: Request, res: Response, next: NextFunction) => {
     try {
-        const { id } = req.params as {id : string};
+        const authHeader = req.headers.authorization;
+        console.log(authHeader);
+        
+        if (authHeader !== "user logged in") {
+            return res.status(401).send({ msg: 'Unauthorized' });
+        }
+
+        const { id } = req.params as { id: string };
         const result = await ProductService.getProductById(id);
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
             data: result,
         });
     }
     catch (error) {
-        next(error);
+        return next(error);
     }
 };
 
