@@ -3,6 +3,7 @@ import { PaymentService } from "./payment.service.js";
 import express, { NextFunction, Request, Response } from "express";
 import SSLCommerzPayment from 'sslcommerz-lts';
 import env from "../../config/env.js";
+import { verifyToken } from "../../middlewares/verifyToken.js";
 
 const paymentRouter = express.Router();
 
@@ -31,14 +32,18 @@ const initPaymentHandler = async (req: Request, res: Response, next: NextFunctio
     }
 };
 
-paymentRouter.get('/', PaymentController.getAllPayments);
-paymentRouter.post('/', PaymentController.createPayment);
-paymentRouter.get('/init', initPaymentHandler);
-paymentRouter.post('/init', initPaymentHandler);
+// Payment creation/listing requires a valid JWT.
+paymentRouter.get('/', verifyToken, PaymentController.getAllPayments);
+paymentRouter.post('/', verifyToken, PaymentController.createPayment);
+paymentRouter.get('/init', verifyToken, initPaymentHandler);
+paymentRouter.post('/init', verifyToken, initPaymentHandler);
+
+// SSLCommerz callbacks/webhooks cannot send a JWT, so they stay public.
 paymentRouter.post('/success', PaymentController.completePayment);
 paymentRouter.post('/failure', PaymentController.failurePayment);
 paymentRouter.post('/cancel', PaymentController.cancelPayment);
 paymentRouter.post('/ipn', PaymentController.ipnPayment);
-paymentRouter.get('/:id', PaymentController.getPaymentById);
+
+paymentRouter.get('/:id', verifyToken, PaymentController.getPaymentById);
 
 export const PaymentRoutes = paymentRouter;

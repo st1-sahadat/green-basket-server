@@ -4,7 +4,6 @@ import { ProductRoutes } from '../modules/product/product.route.js';
 import { BookingRoutes } from '../modules/booking/booking.route.js';
 import { PaymentRoutes } from '../modules/payment/payment.route.js';
 import { DashboardRoutes } from '../modules/dashboard/dashboard.route.js';
-import { verifyToken } from '../middlewares/verifyToken.js';
 
 
 
@@ -32,6 +31,6 @@ const moduleRoutes = [
   }
 ];
 moduleRoutes.forEach((route) => {
-  router.use(route.path, verifyToken, route.route);
+  router.use(route.path, route.route);
 });
 export default router;
