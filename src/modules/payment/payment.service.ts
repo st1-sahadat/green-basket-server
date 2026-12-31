@@ -1,6 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { Types } from "mongoose";
-import SSLCommerzPayment from "sslcommerz-lts";
+import {
+    createSSLCommerzClient as createSSLCommerzInstance,
+    type SSLCommerzClient
+} from "./sslcommerz.client.js";
 import { Payment } from "./payment.model.js";
 import { IPayment } from "./payment.interface.js";
 import { Booking } from "../booking/booking.model.js";
@@ -18,8 +21,8 @@ const isValidId = (id: string) => Types.ObjectId.isValid(id);
 const asTrimmedString = (value: unknown): string =>
     typeof value === "string" ? value.trim() : "";
 
-export const createSSLCommerzClient = () =>
-    new SSLCommerzPayment(
+export const createSSLCommerzClient = (): SSLCommerzClient =>
+    createSSLCommerzInstance(
         env.SSLCOMMERZ_STORE_ID,
         env.SSLCOMMERZ_STORE_PASS,
         env.SSLCOMMERZ_STORE_IS_LIVE === "true"
@@ -102,7 +105,7 @@ const resolveCallbackBooking = async (payload: Record<string, unknown>) => {
 
 const initPayment = async (
     payload: { bookingId?: unknown },
-    sslcz: SSLCommerzPayment = createSSLCommerzClient()
+    sslcz: SSLCommerzClient = createSSLCommerzClient()
 ) => {
     const bookingId = asTrimmedString(payload.bookingId);
     if (!bookingId) {

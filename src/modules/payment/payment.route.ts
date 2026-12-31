@@ -1,20 +1,11 @@
 import { PaymentController } from "./payment.controller.js";
-import { PaymentService } from "./payment.service.js";
+import { PaymentService, createSSLCommerzClient } from "./payment.service.js";
 import express, { NextFunction, Request, Response } from "express";
-import SSLCommerzPayment from 'sslcommerz-lts';
-import env from "../../config/env.js";
 import { verifyToken } from "../../middlewares/verifyToken.js";
 
 const paymentRouter = express.Router();
 
-const getSSLCz = ( ) => {
-    const sslcz = new SSLCommerzPayment(
-            env.SSLCOMMERZ_STORE_ID,
-            env.SSLCOMMERZ_STORE_PASS,
-            env.SSLCOMMERZ_STORE_IS_LIVE === "true",
-        );
-        return sslcz;
-}
+const getSSLCz = () => createSSLCommerzClient();
 
 const initPaymentHandler = async (req: Request, res: Response, next: NextFunction) => {
     try {
