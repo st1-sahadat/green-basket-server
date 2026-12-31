@@ -1,6 +1,13 @@
 import { GoogleGenAI } from "@google/genai";
 import { Router } from "express";
 import env from "../../config/env.js";
+import {
+    CHATBOT_SYSTEM_INSTRUCTION,
+    FALLBACK_REPLY,
+    GREETING_REPLY,
+    OFF_TOPIC_REPLY,
+    getMessageScope,
+} from "./faq.js";
 
 export const chatRouter = Router();
 
@@ -17,14 +24,34 @@ chatRouter.post('/', async (req, res) => {
         return;
     }
 
+    // Keep the assistant limited to GreenBasket-related questions.
+    const scope = getMessageScope(message);
+
+    if (scope === 'greeting') {
+        res.json({
+            success: true,
+            message: GREETING_REPLY
+        });
+        return;
+    }
+
+    if (scope === 'off-topic') {
+        res.json({
+            success: true,
+            message: OFF_TOPIC_REPLY
+        });
+        return;
+    }
+
     const interaction = await ai.interactions.create({
         model: env.GEMINI_AI_MODEL,
+        system_instruction: CHATBOT_SYSTEM_INSTRUCTION,
         input: message
     });
 
     res.json({
         success: true,
-        message: interaction.output_text
+        message: interaction.output_text?.trim() || FALLBACK_REPLY
     });
 });
 
