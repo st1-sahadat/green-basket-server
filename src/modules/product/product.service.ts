@@ -11,7 +11,9 @@ const createHttpError = (statusCode: number, message: string) => {
 const isValidId = (id: string) => Types.ObjectId.isValid(id);
 
 const getAllProductes = async () => {
-    const products = await Product.find();
+    // Newest uploaded products first. Sorting by _id works even for legacy rows
+    // because MongoDB ObjectIds embed their creation timestamp.
+    const products = await Product.find().sort({ _id: -1 });
     return products;
 };
 
