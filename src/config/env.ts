@@ -11,6 +11,8 @@ interface EnvConfig {
   SSLCOMMERZ_STORE_ID: string;
   SSLCOMMERZ_STORE_PASS: string;
   SSLCOMMERZ_STORE_IS_LIVE: string;
+  GEMINI_API_KEY: string;
+  GEMINI_AI_MODEL: string
 }
 
 const requiredEnvVars = [
@@ -18,6 +20,8 @@ const requiredEnvVars = [
   'SSLCOMMERZ_STORE_ID',
   'SSLCOMMERZ_STORE_PASS',
   'SSLCOMMERZ_STORE_IS_LIVE',
+  'GEMINI_API_KEY',
+  'GEMINI_AI_MODEL',
 ] as const;
 
 for (const key of requiredEnvVars) {
@@ -39,6 +43,8 @@ const env: EnvConfig = {
   SSLCOMMERZ_STORE_ID: process.env.SSLCOMMERZ_STORE_ID as string,
   SSLCOMMERZ_STORE_PASS: process.env.SSLCOMMERZ_STORE_PASS as string,
   SSLCOMMERZ_STORE_IS_LIVE: process.env.SSLCOMMERZ_STORE_IS_LIVE as string,
+  GEMINI_AI_MODEL : process.env.GEMINI_AI_MODEL as string,
+  GEMINI_API_KEY : process.env.GEMINI_API_KEY as string
 };
 
 export default env;
