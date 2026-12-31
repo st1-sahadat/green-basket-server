@@ -3,6 +3,7 @@ import cors from 'cors';
 import router from './routes/index.js';
 import globalErrorHandler from './middlewares/globalErrorHandler.js';
 import env from './config/env.js';
+import { ensureDBConnection } from './config/db.js';
 const app = express();
 app.use(cors({
     origin: env.CLIENT_URL,
@@ -15,6 +16,17 @@ app.get('/', (req, res) => {
         success: true,
         message: 'Express TypeScript API is running',
     });
+});
+// Connect lazily before API requests. On Vercel the app can be invoked as a
+// serverless handler without `server.ts` having called `connectDB()`.
+app.use('/api/v1', async (req, res, next) => {
+    try {
+        await ensureDBConnection();
+        next();
+    }
+    catch (error) {
+        next(error);
+    }
 });
 app.use('/api/v1', router);
 app.use((req, res) => {
