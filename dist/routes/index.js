@@ -4,6 +4,7 @@ import { ProductRoutes } from '../modules/product/product.route.js';
 import { BookingRoutes } from '../modules/booking/booking.route.js';
 import { PaymentRoutes } from '../modules/payment/payment.route.js';
 import { DashboardRoutes } from '../modules/dashboard/dashboard.route.js';
+import { chatRouter } from '../modules/chat/chat.routes.js';
 const router = Router();
 const moduleRoutes = [
     {
@@ -25,7 +26,11 @@ const moduleRoutes = [
     {
         path: '/dashboard',
         route: DashboardRoutes,
-    }
+    },
+    {
+        path: '/chat',
+        route: chatRouter,
+    },
 ];
 moduleRoutes.forEach((route) => {
     router.use(route.path, route.route);

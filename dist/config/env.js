@@ -5,6 +5,8 @@ const requiredEnvVars = [
     'SSLCOMMERZ_STORE_ID',
     'SSLCOMMERZ_STORE_PASS',
     'SSLCOMMERZ_STORE_IS_LIVE',
+    'GEMINI_API_KEY',
+    'GEMINI_AI_MODEL',
 ];
 for (const key of requiredEnvVars) {
     if (!process.env[key]) {
@@ -21,5 +23,7 @@ const env = {
     SSLCOMMERZ_STORE_ID: process.env.SSLCOMMERZ_STORE_ID,
     SSLCOMMERZ_STORE_PASS: process.env.SSLCOMMERZ_STORE_PASS,
     SSLCOMMERZ_STORE_IS_LIVE: process.env.SSLCOMMERZ_STORE_IS_LIVE,
+    GEMINI_AI_MODEL: process.env.GEMINI_AI_MODEL,
+    GEMINI_API_KEY: process.env.GEMINI_API_KEY
 };
 export default env;

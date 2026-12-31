@@ -26,13 +26,13 @@ const getProductById = async (req, res, next) => {
     try {
         const { id } = req.params;
         const result = await ProductService.getProductById(id);
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
             data: result,
         });
     }
     catch (error) {
-        next(error);
+        return next(error);
     }
 };
 const updateProduct = async (req, res, next) => {
